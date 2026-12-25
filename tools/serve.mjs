@@ -1,0 +1,5 @@
+// 靜態伺服器：node tools/serve.mjs [port]
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png' };
+export const serve = (port = 8123) => new Promise(r => { const s = http.createServer((q, a) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p !== root && !p.startsWith(root + path.sep)) { a.writeHead(403); return a.end(); } fs.readFile(fs.existsSync(p) && fs.statSync(p).isDirectory() ? path.join(p, 'index.html') : p, (e, d) => { if (e) { a.writeHead(404); a.end(); } else { a.writeHead(200, { 'content-type': T[path.extname(p)] || 'text/html', 'cache-control': 'no-store' }); a.end(d); } }); }); s.listen(port, () => r(s)); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const p = +process.argv[2] || 8123; serve(p).then(() => console.log('http://localhost:' + p)); }
